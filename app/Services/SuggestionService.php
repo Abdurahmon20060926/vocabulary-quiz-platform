@@ -4,7 +4,6 @@ namespace App\Services;
 
 use App\Models\Quiz;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\DB;
 
 class SuggestionService
 {
@@ -46,7 +45,9 @@ class SuggestionService
                 ? ($quiz->runs_count > 0 ? $quiz->passes_count / $quiz->runs_count : 0)
                 : 0.5;
 
-            $statsTerm = 1 - abs($currentPassRate - $candidatePassRate);
+            $statsTerm = $currentQuiz->runs_count < 10 || $quiz->runs_count < 10
+                ? 0.5
+                : 1 - abs($currentPassRate - $candidatePassRate);
             $votesTerm = log10(1 + $quiz->upvotes_count);
 
             $score = $wAuthor * $sameCreator
