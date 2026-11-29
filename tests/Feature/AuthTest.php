@@ -36,6 +36,48 @@ test('Google callback creates and authenticates a new user', function () {
     ]);
 });
 
+test('Google callback preserves an avatar URL at the column length limit', function () {
+    $prefix = 'https://example.test/';
+    $avatarUrl = $prefix.str_repeat('a', 255 - strlen($prefix));
+
+    Socialite::fake('google', SocialiteUser::fake([
+        'id' => 'google-boundary-avatar',
+        'name' => 'Boundary Avatar User',
+        'email' => 'boundary-avatar@example.test',
+        'avatar' => $avatarUrl,
+    ]));
+
+    $this->get('/auth/google/callback')
+        ->assertRedirect('/');
+
+    $this->assertDatabaseHas('users', [
+        'google_id' => 'google-boundary-avatar',
+        'avatar_url' => $avatarUrl,
+    ]);
+});
+
+test('Google callback omits an avatar URL that exceeds the column length limit', function () {
+    $prefix = 'https://example.test/';
+    $avatarUrl = $prefix.str_repeat('a', 256 - strlen($prefix));
+
+    Socialite::fake('google', SocialiteUser::fake([
+        'id' => 'google-long-avatar',
+        'name' => 'Long Avatar User',
+        'email' => 'long-avatar@example.test',
+        'avatar' => $avatarUrl,
+    ]));
+
+    $this->get('/auth/google/callback')
+        ->assertRedirect('/');
+
+    $user = User::where('google_id', 'google-long-avatar')->firstOrFail();
+    $this->assertAuthenticatedAs($user);
+    $this->assertDatabaseHas('users', [
+        'id' => $user->id,
+        'avatar_url' => null,
+    ]);
+});
+
 test('Google callback updates an existing user by provider id', function () {
     $user = User::create([
         'google_id' => 'google-returning-user',

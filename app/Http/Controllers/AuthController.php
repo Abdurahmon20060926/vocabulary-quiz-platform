@@ -48,12 +48,17 @@ class AuthController extends Controller
         }
 
         try {
+            $avatarUrl = (string) $googleUser->getAvatar();
+            $avatarUrl = $avatarUrl !== '' && mb_strlen($avatarUrl) <= 255
+                ? $avatarUrl
+                : null;
+
             $user = User::updateOrCreate(
                 ['google_id' => mb_substr((string) $googleUser->getId(), 0, 255)],
                 [
                     'name' => mb_substr((string) $googleUser->getName(), 0, 255),
                     'email' => mb_substr((string) $googleUser->getEmail(), 0, 255),
-                    'avatar_url' => mb_substr((string) $googleUser->getAvatar(), 0, 255) ?: null,
+                    'avatar_url' => $avatarUrl,
                 ]
             );
 
