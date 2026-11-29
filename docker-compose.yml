@@ -48,6 +48,26 @@ services:
     depends_on:
       - app
 
+  vite:
+    profiles:
+      - vite
+    build:
+      context: .
+      dockerfile: docker/app/Dockerfile
+    working_dir: /var/www/html
+    command: npm run dev -- --host 0.0.0.0 --port 5173 --strictPort
+    ports:
+      - "5173:5173"
+    stop_signal: SIGINT
+    volumes:
+      - .:/var/www/html
+      - vendor:/var/www/html/vendor
+      - node_modules:/var/www/html/node_modules
+    environment:
+      QUIZ_VITE_CONTAINER: "true"
+    depends_on:
+      - app
+
 volumes:
   pgdata:
   vendor:

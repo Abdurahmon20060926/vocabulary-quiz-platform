@@ -37,6 +37,11 @@ export default defineConfig({
       },
     },
   ],
+  server: {
+    hmr: process.env.QUIZ_VITE_CONTAINER === 'true'
+      ? { host: 'localhost' }
+      : undefined,
+  },
   resolve: {
     alias: {
       '@': '/resources/js',

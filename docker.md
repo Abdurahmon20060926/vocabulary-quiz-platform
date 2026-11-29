@@ -99,6 +99,20 @@ The app container has isolated Docker volumes for Laravel's writable storage
 and bootstrap cache. This avoids depending on host directory ownership and
 does not require `chmod 777` or manual `sudo` permission changes.
 
+## Optional Vite development server
+
+The default Compose stack continues to serve the built assets. To use Vite hot
+module replacement locally, keep the default stack running and start the
+optional `vite` profile in another terminal:
+
+```bash
+docker compose --profile vite up vite
+```
+
+Open the app at **http://localhost:8080** as usual; Vite is exposed on port
+5173. Press `Ctrl+C` to stop the optional server. Its generated `public/hot`
+file is ignored by Git and excluded from Docker build contexts.
+
 ## 4. Useful commands
 
 ```bash
