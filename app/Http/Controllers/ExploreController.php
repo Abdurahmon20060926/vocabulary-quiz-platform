@@ -22,9 +22,12 @@ class ExploreController extends Controller
             ->withCount('questions');
 
         if ($search) {
-            $query->where(function ($q) use ($search) {
-                $q->where('title', 'like', '%' . $search . '%')
-                  ->orWhere('description', 'like', '%' . $search . '%');
+            $escapedSearch = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $searchPattern = mb_strtolower("%{$escapedSearch}%");
+
+            $query->where(function ($query) use ($searchPattern) {
+                $query->whereRaw('LOWER(title) LIKE ? ESCAPE ?', [$searchPattern, '\\'])
+                    ->orWhereRaw('LOWER(description) LIKE ? ESCAPE ?', [$searchPattern, '\\']);
             });
         }
 

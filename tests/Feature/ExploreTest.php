@@ -52,6 +52,75 @@ test('explore search matches titles and descriptions while applying mode and vis
             ->where('quizzes.data.1.ulid', $descriptionMatch->ulid));
 });
 
+test('lowercase explore search matches an uppercase title', function () {
+    $creator = exploreCreator();
+    $quiz = exploreQuiz($creator, ['title' => 'INHA Vocabulary']);
+
+    $this->get('/?search=inha')
+        ->assertInertia(fn ($page) => $page
+            ->has('quizzes.data', 1)
+            ->where('quizzes.data.0.ulid', $quiz->ulid));
+});
+
+test('uppercase explore search matches a lowercase title', function () {
+    $creator = exploreCreator();
+    $quiz = exploreQuiz($creator, ['title' => 'inha vocabulary']);
+
+    $this->get('/?search=INHA')
+        ->assertInertia(fn ($page) => $page
+            ->has('quizzes.data', 1)
+            ->where('quizzes.data.0.ulid', $quiz->ulid));
+});
+
+test('explore search finds a match in the description alone', function () {
+    $creator = exploreCreator();
+    $quiz = exploreQuiz($creator, [
+        'title' => 'Plant Science',
+        'description' => 'An introduction to INHA terminology.',
+    ]);
+
+    $this->get('/?search=inha')
+        ->assertInertia(fn ($page) => $page
+            ->has('quizzes.data', 1)
+            ->where('quizzes.data.0.ulid', $quiz->ulid));
+});
+
+test('explore search treats percent and underscore as literal characters', function () {
+    $creator = exploreCreator();
+    $percentMatch = exploreQuiz($creator, ['title' => '100% Real']);
+    exploreQuiz($creator, ['title' => '100X Real']);
+    $underscoreMatch = exploreQuiz($creator, ['title' => 'Under_score']);
+    exploreQuiz($creator, ['title' => 'UnderXscore']);
+    $backslashMatch = exploreQuiz($creator, ['title' => 'Folder\\Topic']);
+    exploreQuiz($creator, ['title' => 'FolderTopic']);
+
+    $this->get('/?search=100%25')
+        ->assertInertia(fn ($page) => $page
+            ->has('quizzes.data', 1)
+            ->where('quizzes.data.0.ulid', $percentMatch->ulid));
+
+    $this->get('/?search=Under_score')
+        ->assertInertia(fn ($page) => $page
+            ->has('quizzes.data', 1)
+            ->where('quizzes.data.0.ulid', $underscoreMatch->ulid));
+
+    $this->get('/?search=Folder%5CTopic')
+        ->assertInertia(fn ($page) => $page
+            ->has('quizzes.data', 1)
+            ->where('quizzes.data.0.ulid', $backslashMatch->ulid));
+});
+
+test('explore mode filter remains active together with search', function () {
+    $creator = exploreCreator();
+    $strictMatch = exploreQuiz($creator, ['title' => 'Shared subject']);
+    exploreQuiz($creator, ['title' => 'Shared subject', 'mode' => 'casual']);
+
+    $this->get('/?search=shared&mode=strict')
+        ->assertInertia(fn ($page) => $page
+            ->has('quizzes.data', 1)
+            ->where('quizzes.data.0.ulid', $strictMatch->ulid));
+});
+
 test('explore sorts published quizzes by popularity, plays, and publication date', function () {
     $creator = exploreCreator();
     $popular = exploreQuiz($creator, [
