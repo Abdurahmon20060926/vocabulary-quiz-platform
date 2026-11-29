@@ -344,6 +344,9 @@ async function submitAnswer(displayIndex: number) {
         gameState.value = 'playing'
         startTimer() // fresh timer for next question
       } else {
+        if (data.failure_reason === 'wrong_answer') {
+          failedDisplayIndex.value = displayIndex
+        }
         handleRunEnd(data)
       }
     } catch (error) {
@@ -813,8 +816,8 @@ const timerColor = computed(() => {
         </p>
         <p class="text-xs text-gray-600 mt-3 italic">The correct answer is never revealed.</p>
 
-        <!-- Show what was picked if wrong answer (casual) -->
-        <div v-if="result.failure_reason === 'wrong_answer' && failedDisplayIndex !== null && currentQuestion" class="mt-4 p-3 rounded-xl border border-red-700/50 bg-red-900/20">
+        <!-- Show the selected option when a wrong answer ends the run -->
+        <div v-if="result.failure_reason === 'wrong_answer' && failedDisplayIndex !== null && currentQuestion" class="mt-4 p-4 rounded-xl border-2 border-red-500 bg-red-900/30 text-red-200">
           <p class="text-xs text-red-400 mb-1 font-medium">Your answer:</p>
           <p class="text-sm text-red-300">{{ currentQuestion.options[failedDisplayIndex] }}</p>
         </div>
