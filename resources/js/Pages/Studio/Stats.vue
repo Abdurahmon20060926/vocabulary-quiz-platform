@@ -53,17 +53,17 @@ function formatMs(ms: number | null) {
 
 <template>
   <div>
-    <div class="flex items-center gap-4 mb-8">
-      <Link href="/studio" class="text-gray-400 hover:text-white transition-colors">
+    <div class="flex flex-wrap items-start gap-3 mb-8 sm:flex-nowrap sm:items-center sm:gap-4">
+      <Link href="/studio" class="shrink-0 text-gray-400 hover:text-white transition-colors">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
         </svg>
       </Link>
-      <div>
+      <div class="min-w-0 flex-1">
         <h1 class="text-2xl font-bold text-white">Analytics</h1>
-        <p class="text-gray-400 text-sm">{{ quiz.title }}</p>
+        <p class="text-gray-400 text-sm break-words">{{ quiz.title }}</p>
       </div>
-      <div v-if="quiz.mode === 'casual'" class="ml-auto text-xs px-2 py-1 rounded-md bg-yellow-900/50 text-yellow-300 border border-yellow-700/50">
+      <div v-if="quiz.mode === 'casual'" class="ml-auto shrink-0 text-xs px-2 py-1 rounded-md bg-yellow-900/50 text-yellow-300 border border-yellow-700/50">
         Self-reported
       </div>
     </div>
@@ -98,7 +98,7 @@ function formatMs(ms: number | null) {
           <div class="flex items-start gap-3">
             <span class="text-xs font-mono text-gray-500 mt-1 w-5 shrink-0">{{ i + 1 }}</span>
             <div class="flex-1 min-w-0">
-              <p class="text-sm font-medium text-gray-200 mb-3">{{ q.prompt }}</p>
+              <p class="text-sm font-medium text-gray-200 mb-3 break-words">{{ q.prompt }}</p>
               <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                 <div>
                   <p class="text-gray-500 mb-0.5">Correct rate</p>
@@ -142,11 +142,11 @@ function formatMs(ms: number | null) {
           <tbody>
             <tr v-for="p in playerStats" :key="p.user_id" class="border-b border-gray-800/50 hover:bg-gray-800/30 transition-colors">
               <td class="px-4 py-3">
-                <div class="flex items-center gap-2">
-                  <img v-if="p.avatar_url" :src="p.avatar_url" class="w-6 h-6 rounded-full" />
-                  <div v-else class="w-6 h-6 rounded-full bg-brand-600 flex items-center justify-center text-xs text-white">{{ p.name[0] }}</div>
-                  <span class="text-gray-200">{{ p.name }}</span>
-                  <svg v-if="p.passed" class="w-3.5 h-3.5 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <div class="flex min-w-0 items-center gap-2">
+                  <img v-if="p.avatar_url" :src="p.avatar_url" class="w-6 h-6 shrink-0 rounded-full" />
+                  <div v-else class="w-6 h-6 shrink-0 rounded-full bg-brand-600 flex items-center justify-center text-xs text-white">{{ p.name[0] }}</div>
+                  <span class="min-w-0 break-words text-gray-200">{{ p.name }}</span>
+                  <svg v-if="p.passed" class="w-3.5 h-3.5 shrink-0 text-green-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>
                 </div>

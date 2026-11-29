@@ -94,14 +94,14 @@ async function confirmPublish() {
 
 <template>
   <div>
-    <div class="flex items-center justify-between mb-8">
-      <div>
+    <div class="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <div class="min-w-0">
         <h1 class="text-3xl font-bold text-white mb-1">Creator Studio</h1>
         <p class="text-gray-400">Create and manage your quizzes.</p>
       </div>
       <Link
         href="/studio/quizzes/create"
-        class="flex items-center gap-2 px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-xl transition-colors"
+        class="flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap px-5 py-2.5 bg-brand-600 hover:bg-brand-500 text-white font-semibold rounded-xl transition-colors"
       >
         <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
@@ -110,9 +110,9 @@ async function confirmPublish() {
       </Link>
     </div>
 
-    <div v-if="errorMsg" class="mb-6 p-3 bg-red-900/30 border border-red-700/50 rounded-lg text-sm text-red-300 flex items-center justify-between">
+    <div v-if="errorMsg" class="mb-6 p-3 bg-red-900/30 border border-red-700/50 rounded-lg text-sm text-red-300 flex flex-wrap items-center justify-between gap-3">
       <span>{{ errorMsg }}</span>
-      <button @click="errorMsg = null" class="ml-4 text-red-400 hover:text-red-200">✕</button>
+      <button @click="errorMsg = null" class="shrink-0 text-red-400 hover:text-red-200">✕</button>
     </div>
 
     <div v-if="quizzes.length" class="space-y-3">
@@ -121,9 +121,9 @@ async function confirmPublish() {
         :key="quiz.ulid"
         class="bg-gray-900 rounded-xl border border-gray-800 p-5"
       >
-        <div class="flex items-start gap-4">
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-2 mb-2 flex-wrap">
+        <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
+          <div class="min-w-0 sm:flex-1">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
               <span class="text-xs px-2 py-0.5 rounded-md border"
                 :class="{
                   'bg-green-900/50 text-green-300 border-green-700/50': quiz.status === 'published',
@@ -140,24 +140,24 @@ async function confirmPublish() {
               </span>
             </div>
 
-            <h3 class="font-semibold text-gray-100 mb-1">{{ quiz.title || 'Untitled draft' }}</h3>
-            <div class="flex items-center gap-4 text-xs text-gray-500 flex-wrap">
-              <span>{{ quiz.mode ? `${quiz.mode} · ${quiz.seconds_per_question ?? 'Timer not set'}${quiz.seconds_per_question ? 's' : ''}` : 'Mode not set' }}</span>
-              <span>{{ quiz.questions_count }} questions</span>
-              <span>{{ quiz.runs_count }} plays</span>
-              <span>{{ quiz.upvotes_count }} votes</span>
-              <span v-if="quiz.published_at">Published {{ formatDate(quiz.published_at) }}</span>
-              <span v-else>Updated {{ formatDate(quiz.updated_at) }}</span>
+            <h3 class="font-semibold text-gray-100 mb-1 break-words">{{ quiz.title || 'Untitled draft' }}</h3>
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-500">
+              <span class="whitespace-nowrap">{{ quiz.mode ? `${quiz.mode} · ${quiz.seconds_per_question ?? 'Timer not set'}${quiz.seconds_per_question ? 's' : ''}` : 'Mode not set' }}</span>
+              <span class="whitespace-nowrap">· {{ quiz.questions_count }} questions</span>
+              <span class="whitespace-nowrap">· {{ quiz.runs_count }} plays</span>
+              <span class="whitespace-nowrap">· {{ quiz.upvotes_count }} votes</span>
+              <span v-if="quiz.published_at" class="whitespace-nowrap">· Published {{ formatDate(quiz.published_at) }}</span>
+              <span v-else class="whitespace-nowrap">· Updated {{ formatDate(quiz.updated_at) }}</span>
             </div>
           </div>
 
           <!-- Actions -->
-          <div class="flex items-center gap-2 flex-wrap shrink-0">
+          <div class="flex flex-wrap items-center gap-2 sm:shrink-0">
             <!-- Edit (draft only) -->
             <Link
               v-if="quiz.status === 'draft'"
               :href="`/studio/quizzes/${quiz.ulid}/edit`"
-              class="px-3 py-1.5 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-colors border border-gray-700"
+              class="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-colors border border-gray-700 sm:min-h-0"
             >
               Edit
             </Link>
@@ -166,7 +166,7 @@ async function confirmPublish() {
             <Link
               v-if="quiz.status === 'published'"
               :href="`/q/${quiz.ulid}`"
-              class="px-3 py-1.5 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-colors border border-gray-700"
+              class="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-colors border border-gray-700 sm:min-h-0"
             >
               View
             </Link>
@@ -174,7 +174,7 @@ async function confirmPublish() {
             <!-- Stats -->
             <Link
               :href="`/studio/quizzes/${quiz.ulid}/stats`"
-              class="px-3 py-1.5 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-colors border border-gray-700"
+              class="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-colors border border-gray-700 sm:min-h-0"
             >
               Stats
             </Link>
@@ -184,7 +184,7 @@ async function confirmPublish() {
               v-if="quiz.status === 'draft'"
               @click="openPublishModal(quiz)"
               :disabled="!!loading"
-              class="px-3 py-1.5 text-xs font-medium bg-green-700 hover:bg-green-600 text-white rounded-lg transition-colors disabled:opacity-50"
+              class="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-green-700 hover:bg-green-600 text-white rounded-lg transition-colors disabled:opacity-50 sm:min-h-0"
             >
               Publish
             </button>
@@ -194,7 +194,7 @@ async function confirmPublish() {
               v-if="quiz.status === 'unpublished'"
               @click="openPublishModal(quiz)"
               :disabled="!!loading"
-              class="px-3 py-1.5 text-xs font-medium bg-green-700 hover:bg-green-600 text-white rounded-lg transition-colors disabled:opacity-50"
+              class="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-green-700 hover:bg-green-600 text-white rounded-lg transition-colors disabled:opacity-50 sm:min-h-0"
             >
               Republish
             </button>
@@ -204,7 +204,7 @@ async function confirmPublish() {
               v-if="quiz.status === 'published'"
               @click="unpublish(quiz)"
               :disabled="!!loading"
-              class="px-3 py-1.5 text-xs font-medium bg-yellow-700/80 hover:bg-yellow-700 text-yellow-100 rounded-lg transition-colors disabled:opacity-50"
+              class="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-yellow-700/80 hover:bg-yellow-700 text-yellow-100 rounded-lg transition-colors disabled:opacity-50 sm:min-h-0"
             >
               Unpublish
             </button>
@@ -214,7 +214,7 @@ async function confirmPublish() {
               v-if="quiz.status === 'published' || quiz.status === 'unpublished'"
               @click="duplicate(quiz)"
               :disabled="!!loading"
-              class="px-3 py-1.5 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-colors border border-gray-700 disabled:opacity-50"
+              class="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-gray-800 hover:bg-gray-700 text-gray-300 hover:text-white rounded-lg transition-colors border border-gray-700 disabled:opacity-50 sm:min-h-0"
             >
               Duplicate
             </button>
@@ -224,7 +224,7 @@ async function confirmPublish() {
               v-if="quiz.status === 'draft'"
               @click="deleteQuiz(quiz)"
               :disabled="!!loading"
-              class="px-3 py-1.5 text-xs font-medium bg-red-900/40 hover:bg-red-900/70 text-red-400 hover:text-red-300 rounded-lg transition-colors border border-red-800/50 disabled:opacity-50"
+              class="inline-flex min-h-10 shrink-0 items-center justify-center whitespace-nowrap px-3 py-1.5 text-xs font-medium bg-red-900/40 hover:bg-red-900/70 text-red-400 hover:text-red-300 rounded-lg transition-colors border border-red-800/50 disabled:opacity-50 sm:min-h-0"
             >
               Delete
             </button>
