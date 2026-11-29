@@ -12,7 +12,7 @@ class GuestTokenMiddleware
     {
         $guestToken = $request->cookie('guest_token');
 
-        if (!$request->user() && !$guestToken) {
+        if (! $request->user() && ! $guestToken) {
             $guestToken = bin2hex(random_bytes(32));
             $request->attributes->set('guest_token', $guestToken);
         }
@@ -20,14 +20,14 @@ class GuestTokenMiddleware
         $response = $next($request);
 
         // Set a persistent guest_token cookie for non-authenticated users
-        if (!$request->user() && $guestToken && !$request->cookie('guest_token')) {
+        if (! $request->user() && $guestToken && ! $request->cookie('guest_token')) {
             $response->cookie(
                 'guest_token',
                 $guestToken,
                 60 * 24 * 365, // 1 year
                 '/',
                 null,
-                false,
+                $request->isSecure(),
                 true // httpOnly
             );
         }

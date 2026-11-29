@@ -3,6 +3,7 @@
 use App\Models\Quiz;
 use App\Models\QuizRun;
 use App\Models\User;
+use App\Services\RunService;
 use Illuminate\Support\Str;
 
 function guestRunQuiz(): Quiz
@@ -61,4 +62,17 @@ test('guest runs are accessible only with the matching guest token', function ()
         ->assertJson(['verdict' => 'failed', 'failure_reason' => 'wrong_answer']);
 
     expect($run->fresh()->status)->toBe('failed');
+});
+
+test('run service rejects missing and conflicting owners before creating a run', function () {
+    $quiz = guestRunQuiz();
+    $userId = User::query()->firstOrFail()->id;
+    $service = new RunService;
+
+    expect(fn () => $service->startRun($quiz, null, null))
+        ->toThrow(DomainException::class, 'A quiz run must have exactly one owner.');
+    expect(fn () => $service->startRun($quiz, $userId, 'guest-token'))
+        ->toThrow(DomainException::class, 'A quiz run must have exactly one owner.');
+
+    expect(QuizRun::query()->count())->toBe(0);
 });

@@ -20,6 +20,10 @@ class RunService
 
     public function startRun(Quiz $quiz, ?int $userId, ?string $guestToken): array
     {
+        if (($userId === null) === ($guestToken === null)) {
+            throw new \DomainException('A quiz run must have exactly one owner.');
+        }
+
         $questions = $quiz->questions()->get();
 
         if (! in_array($quiz->mode, ['strict', 'casual'], true)) {
